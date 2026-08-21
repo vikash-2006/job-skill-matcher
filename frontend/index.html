@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Market Skill Matcher</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+  NAVBAR
+════════════════════════════════════════════════════════════ -->
+<nav class="navbar">
+  <div class="logo">Skill<span>Match</span></div>
+
+  <!-- Guest nav -->
+  <div id="nav-auth" class="nav-links">
+    <a href="#" data-page="page-auth" class="active">Login / Register</a>
+  </div>
+
+  <!-- Logged-in nav -->
+  <div id="nav-app" class="nav-links" style="display:none">
+    <a href="#" data-page="page-dashboard">Dashboard</a>
+    <a href="#" data-page="page-resume">Resume</a>
+    <a href="#" data-page="page-analyze">Analyse</a>
+    <span style="color:var(--text-muted);font-size:0.85rem">|</span>
+    <span id="nav-username" style="color:var(--text-muted);font-size:0.85rem"></span>
+    <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+
+<!-- ════════════════════════════════════════════════════════════
+  AUTH PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="page-auth" class="page">
+  <div class="auth-wrap">
+
+    <!-- Hero copy -->
+    <div style="text-align:center;margin-bottom:36px;">
+      <h1 style="font-size:2rem;font-weight:800;background:linear-gradient(135deg,#6C63FF,#FF6584);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+        Find your skill gaps
+      </h1>
+      <p style="color:var(--text-muted);margin-top:8px;">
+        Upload your resume. Select a job role. Get a fit score and learning roadmap.
+      </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login"    onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab"        data-tab="register" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- Login form -->
+    <div id="auth-login" class="card">
+      <div class="form-group">
+        <label>Email</label>
+        <input id="login-email" type="email" class="form-control" placeholder="you@example.com" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="login()">Login</button>
+    </div>
+
+    <!-- Register form -->
+    <div id="auth-register" class="card" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="reg-name" type="text" class="form-control" placeholder="Vikash Sharma" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="reg-email" type="email" class="form-control" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="reg-password" type="password" class="form-control" placeholder="Min. 6 characters" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="register()">Create Account</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+  DASHBOARD PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Your Skill Dashboard</h1>
+    <p>Track your growth, see how you match against top job roles, and close your skill gaps.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="navigate('page-resume');loadCurrentProfile()">
+        ↑ Upload Resume
+      </button>
+      <button class="btn btn-outline" onclick="navigate('page-analyze');loadJobRoles()">
+        ⚡ Analyse a Role
+      </button>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon purple">🧠</div>
+      <div>
+        <div class="stat-val" id="stat-skills">—</div>
+        <div class="stat-lbl">Skills detected</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">📊</div>
+      <div>
+        <div class="stat-val" id="stat-analyses">—</div>
+        <div class="stat-lbl">Analyses run</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">🏆</div>
+      <div>
+        <div class="stat-val" id="stat-best">—</div>
+        <div class="stat-lbl">Best fit score</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent analyses -->
+  <div class="section-title">Recent Analyses</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Fit Score</th>
+          <th>Gaps</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="history-body">
+        <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px;">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+  RESUME PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="page-resume" class="page">
+
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:24px;">Resume &amp; Skills</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+
+    <!-- Paste text -->
+    <div class="card">
+      <div class="section-title" style="font-size:1rem">Paste Resume Text</div>
+      <div class="form-group">
+        <label>Resume content</label>
+        <textarea id="resume-text" class="form-control"
+          placeholder="Paste your resume here — skills, experience, projects…"></textarea>
+      </div>
+      <button id="btn-upload-text" class="btn btn-primary" onclick="uploadResumeText()">
+        Extract Skills
+      </button>
+    </div>
+
+    <!-- Upload file -->
+    <div class="card">
+      <div class="section-title" style="font-size:1rem">Upload File</div>
+      <div class="form-group">
+        <label>Resume file (.txt or .pdf)</label>
+        <input id="resume-file" type="file" class="form-control" accept=".txt,.pdf" />
+      </div>
+      <button id="btn-upload-file" class="btn btn-primary" onclick="uploadResumeFile()">
+        Upload File
+      </button>
+
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--glass-bdr)">
+        <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.7">
+          PDF support requires <code style="color:var(--primary)">pdfminer.six</code>.<br>
+          Install: <code style="color:var(--primary)">pip install pdfminer.six</code>
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Extracted skills output -->
+  <div class="card" style="margin-top:24px">
+    <div class="section-title" style="font-size:1rem">Detected Skills</div>
+    <div id="extracted-skills">
+      <p style="color:var(--text-muted)">Upload or paste your resume to see detected skills here.</p>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+  ANALYSE PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="page-analyze" class="page">
+
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:8px;">Analyse a Job Role</h2>
+  <p style="color:var(--text-muted);margin-bottom:28px;">
+    Select a role below, then click Analyse to see your fit score and skill gaps.
+  </p>
+
+  <!-- Role grid -->
+  <div class="section-title">Choose a Role</div>
+  <div id="roles-grid" class="roles-grid">
+    <!-- populated by JS -->
+    <div style="color:var(--text-muted)">Loading roles…</div>
+  </div>
+
+  <!-- Analyse button -->
+  <div style="text-align:center;margin-top:32px;">
+    <button id="btn-analyze" class="btn btn-primary" style="padding:14px 48px;font-size:1rem" disabled onclick="runAnalysis()">
+      Run Analysis
+    </button>
+    <p style="color:var(--text-muted);font-size:0.82rem;margin-top:10px">
+      Make sure you've uploaded your resume first.
+    </p>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+  RESULT PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="page-result" class="page">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 id="result-title" style="font-size:1.4rem;font-weight:800"></h2>
+      <div id="result-date" style="color:var(--text-muted);font-size:0.85rem;margin-top:4px"></div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="navigate('page-analyze');loadJobRoles()">
+      ← Analyse Another Role
+    </button>
+  </div>
+
+  <div class="result-grid">
+
+    <!-- Left column: score + matched -->
+    <div>
+      <!-- Score ring -->
+      <div class="card" style="text-align:center">
+        <div class="section-title" style="justify-content:center;font-size:0.9rem">Fit Score</div>
+        <div class="score-ring-wrap">
+          <div class="score-ring">
+            <svg viewBox="0 0 140 140" width="140" height="140" id="score-ring-svg"></svg>
+            <div class="score-num" id="score-num"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matched skills -->
+      <div class="card" style="margin-top:16px">
+        <div class="section-title" style="font-size:0.9rem">Skills You Have ✓</div>
+        <div id="matched-skills" class="skill-tags"></div>
+      </div>
+    </div>
+
+    <!-- Right column: missing skills + courses -->
+    <div class="card">
+      <div class="section-title" style="font-size:1rem">Skills to Learn</div>
+      <p style="color:var(--text-muted);font-size:0.84rem;margin-bottom:16px">
+        Sorted by importance — must-haves first. Each skill links to recommended courses.
+      </p>
+      <div id="missing-skills"></div>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- JS -->
+<script src="js/app.js"></script>
+</body>
+</html>
